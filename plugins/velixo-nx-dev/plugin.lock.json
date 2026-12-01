@@ -2,15 +2,15 @@
   "lockVersion": 1,
   "plugin": "velixo-nx-dev",
   "host": "claude",
-  "version": "2026.12.15",
+  "version": "2026.12.16",
   "generatedBy": "Velixo-Intelligence-Plugins scripts/build.mjs",
   "generatedAt": "2026-12-01",
-  "commit": "caecfd7",
+  "commit": "03295a9",
   "files": [
     {
       "path": "skills/velixo-design/SKILL.md",
       "source": "src/skills/velixo-design/SKILL.md.mustache",
-      "integrity": "sha256-ad022375dd2d513256631be5b5defbf149f3cfe707afaf604dd7b8033dc62f75"
+      "integrity": "sha256-20b60e03fe797a009f2d0d0d99516f82bc13d133666736b11dade67673881abe"
     },
     {
       "path": "skills/velixo-design/references/dashboard-skeleton.md",
@@ -25,7 +25,7 @@
     {
       "path": ".claude-plugin/plugin.json",
       "source": "plugins/claude/static/.claude-plugin/plugin.json.mustache",
-      "integrity": "sha256-7651344d8b7325b7ba4ceb5a93628d8db92b4f2007e485e10a22e0330388d2a8"
+      "integrity": "sha256-90266cb220891f67fb0ab1a0a7b8fdf258e2789af9c6cac62416f0a72eecfd2e"
     },
     {
       "path": ".mcp.json",
@@ -35,7 +35,7 @@
     {
       "path": "README.md",
       "source": "plugins/claude/static/README.md.mustache",
-      "integrity": "sha256-3abf167b49af4bc7bd0c4d63643d895067a4386aacd70bea5683183b3b305b20"
+      "integrity": "sha256-fdf143901651c797c8281f0df585218ec1f3f07cb6dee822f78f55e485390ca6"
     },
     {
       "path": "icon.png",
