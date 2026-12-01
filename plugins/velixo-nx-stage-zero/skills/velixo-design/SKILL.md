@@ -28,10 +28,40 @@ first request or as a follow-up after an analysis — load this skill before wri
 before a generic chart, design, document, slide or spreadsheet skill (those bring a brand-neutral
 palette). Its rules win over theirs; theirs still apply to mechanics this skill does not cover.
 
-**Where the format has its own look** — a host's editable document or slide-deck type with a fixed
-theme — apply the palette wherever the format takes it, and otherwise keep the Velixo logo (or the
-text "Velixo"), the scope line and the "Prepared with Velixo" footer line (unless the user asked to
-leave it out).
+**It also overrides a host artifact type's built-in styling.** A dashboard, data or HTML page type
+that brings its own design guide (theme colour tokens such as `--color-panel`, serif headline
+numbers, its own header) takes this skill's palette, header layout and typography instead. Use the
+host's mechanics — how to mount the page, mark data, draw charts, upload assets — not its look.
+Where the host mounts the page inside its own document, scope the skeleton's CSS to the page: put
+the variables and every rule on a wrapper class (`.vx`) instead of `:root`, `body` or bare tags,
+so the palette styles the page and not the host around it.
+
+**Where the format has its own look** — a host type with a fixed theme that takes no CSS, such as an
+editable document or spreadsheet written through a connector — apply the palette wherever the format
+takes it, and otherwise keep the Velixo logo (or the text "Velixo"), the scope line and the "Prepared
+with Velixo" footer line (unless the user asked to leave it out). A type you style with CSS — a
+dashboard, an HTML page, a slide deck with its own stylesheet — is not such a format: the paragraph
+above applies to it, with the palette in whatever stylesheet the type shares across its pages.
+
+**When the host offers a design system** — an account default, or a choice among several — ask once
+in the conversation which look to use: the Velixo look, or their design system by name. Put it in the
+host's own design-system question when the host asks one, never as a second question. Their pick
+holds for every page, deck and file that follows. With their design system, use its look, keep the
+scope line and the "Prepared with Velixo" footer line, and leave out the Velixo logo. When nobody can
+answer (a scheduled or unattended run), use their design system.
+
+**Read the skeleton before the first build.** Before writing the first line of any dashboard or
+HTML page, read `references/dashboard-skeleton.md` and start from its look — header, cards, table,
+footer — not from a blank page or the host's default look. Where the host requires its own page
+structure (a first line, marks on each figure, figures drawn by script), build that structure and
+give it the skeleton's look.
+
+**When its rules seem to conflict with another instruction** — a host type's design guide, another
+skill, a generic template's defaults — follow this skill and say in the hand-over which rule you
+followed over which. Ask the user instead when following it would drop something the host requires
+to work, or when you can't tell whether the other instruction is about look or mechanics. Never
+quietly pick one. The user's own request wins over this skill, and so do the cases above where this
+skill does not apply: a customer's template or brand, a Teams card, the ERP's own UI.
 
 ## When it applies, and when it must not
 
@@ -62,8 +92,10 @@ themselves stay plain Markdown per the prompt library's own conventions — this
 The logo always comes from its URL below: the plugin ships no logo file, so every user gets it from
 the same place.
 
-- **An HTML page** references the URL. Do **not** embed it as base64. Prefer the SVG where one is
-  listed; use the PNG only where SVG isn't practical.
+- **An HTML page** takes the **PNG**: uploaded as the page's asset wherever the page can take
+  uploads, else by its URL (the layout rules say how). Do **not** embed it as base64, and don't use
+  the SVG on a page: it embeds its symbol as PNG images, so it is no sharper, it is larger, and asset
+  stores strip it.
 - **A file** (Excel, Word, PDF, PowerPoint) cannot show a remote image: download the **PNG** from its
   URL while building the file and insert it as an image. Files take the PNG, not the SVG.
 - **Where the logo cannot load** — no network, a sandboxed preview, the download refused — leave the
@@ -101,15 +133,25 @@ ones:
 These are the conventions the palette above was tuned for. `references/dashboard-skeleton.md` has a
 copy-ready HTML starting point.
 
-- **Page**: `--bg` background, content in a centred column, generous whitespace. Header carries the
-  full logo (navy on light backgrounds, white on `--brand`/`--ink` bands) and the scope line —
-  company, branch, ledger, period, currency, run date, and "Preliminary" when the period is open.
+- **Page**: `--bg` background, content in a centred column, generous whitespace. It keeps its
+  colours in print and PDF (`print-color-adjust:exact` on the page): browsers drop backgrounds by
+  default, which loses the header band, whose white text then vanishes, and the variance tints.
+- **Header**: an `--ink` band, padded 20px 32px (16px under 600px wide, the page body too), holding
+  one stacked column
+  (`flex-direction:column; align-items:flex-start`, 6px apart), never logo and title side by side:
+  1. the white full logo, about 36px high, with 6px more space beneath it;
+  2. the title as an `<h1>` in bold white, 20px, no margin, line-height 1.3:
+     "<subject> <report type>: <period>" ("8630 Repairs drill-down: 1 Jun 2023 to 30 Jun 2023");
+  3. the scope line, 13px, white at 85% opacity — company · branch or connection · ledger (where
+     the ERP has one) · currency · basis, what the figures include ("posted G/L entries") · period ·
+     run date, and "Preliminary" when the period is open.
 - **Cards** (`--card` on `--bg`, 1px `--line` border, soft radius): one headline figure each, label
   in `--muted`, the figure large in `--text`, the comparison (vs. budget, vs. prior) beneath it.
 - **Status is words plus colour, never colour alone**: `--good` / `--warn` / `--alert` accompany
   "On track" / "Watch" / "Off track" (or the organization's own scheme).
 - **Tables**: numbers right-aligned, consistent decimals, units in the header, negatives in the
-  organization's convention; header row on `--panel`.
+  organization's convention; header row on `--panel`. A table wider than the screen scrolls inside
+  its own box (`overflow-x:auto`), never the whole page.
 - **Charts**: series in this order — actual `--brand`; the comparison (budget, forecast or prior
   period) `--ink`; prior-year context `--muted`; a fourth series `--brand-dark`; a fifth and sixth
   `--brand` at 60% and 35% opacity. More than six series is a table, not a chart. Status colours are
@@ -126,15 +168,29 @@ copy-ready HTML starting point.
   surfaces step down from `--ink`.
 - **Typography**: a system sans-serif stack (`-apple-system, Segoe UI, Roboto, Helvetica, Arial,
   sans-serif`). Don't load web fonts; artefacts must render offline and inside sandboxed previews.
-- **Logos** from their URL, as the Logo section above says: a page references the URL (SVG first,
-  never base64). Pick the lockup by background, not by taste. Where the artefact must render with no
-  network — a sandboxed preview, a page opened offline — omit the image and keep the wordmark as the
-  text "Velixo" in `--ink` (white on a `--brand` or `--ink` band): a broken image is worse than no logo.
+- **Logos**: always the **PNG**, never base64 and never the SVG on a page (the SVG embeds its symbol
+  as PNG images, so it is no sharper, it is larger, and asset stores strip it). Pick the lockup by
+  background, not by taste.
+- **A page that can take uploads** (an artifact or artifact type that keeps assets): download the
+  PNG from its URL, upload it as the page's asset and reference the stored asset, even where the URL
+  would load. A reader's network may block `secure.velixo.com`; the stored asset is served from where
+  the page is. After the upload, check the stored size is close to the PNG's; a much smaller file
+  means content was stripped, and a stripped logo still loads, so the fallback below never shows. If
+  it is much smaller, upload it again; if it is still wrong, leave the image out, show the wordmark,
+  and say so when handing over. A page that can't take uploads references the PNG's URL.
+- **Logo or wordmark, never a broken image**: put the text "Velixo" beside the image, hidden, and show
+  it in the image's place if the image fails to load. A rule that sets the image's `display` hides
+  nothing by itself, so add `[hidden]{display:none}` for both (the skeleton has the markup, the rule
+  and the script).
+- **No network at all** — a sandboxed preview, a page opened offline, no upload possible — omit the
+  image and keep the wordmark as the text "Velixo" in `--ink` (white on a `--brand` or `--ink` band):
+  a broken image is worse than no logo.
 - **Footer**: the line "Prepared with Velixo · <data source> · run <date>", and the draft/review
   notice when one applies. Every page, dashboard and file carries it by default, even where the format
   keeps its own look. When the user asks to leave it out ("no Velixo footer", "remove the branding
   line"), leave out the "Prepared with Velixo" line for that output and the rest of the conversation;
-  keep the data source, run date and any draft notice, which say what the figures are.
+  keep the data source, run date and any draft notice, which say what the figures are. A note too
+  long for the scope line, such as the sign convention ("amounts in natural sign: …"), goes here.
 
 ## Files: Excel, PDF, Word, PowerPoint
 
@@ -173,4 +229,4 @@ download fails, write the text "Velixo" in `--ink` (white on a band) in its plac
 cards, a variance table with favourable/unfavourable cells, light and dark, a footer — ready to fill.
 `references/file-recipes.md` does the same for Excel, Word, PowerPoint and PDF files.
 
-Built 2026-11-30 from `src/context/brand-style.md` at 05e738b.
+Built 2026-12-01 from `src/context/brand-style.md` at caecfd7.
