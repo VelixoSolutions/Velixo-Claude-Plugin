@@ -23,8 +23,8 @@ SERIES = [VX["brand"], VX["ink"], VX["muted"], VX["brand_dark"]]  # actual, comp
 LOGO = {"navy": "https://secure.velixo.com/logos/logo-full-gradient-navy.png",    # light backgrounds
         "white": "https://secure.velixo.com/logos/logo-full-gradient-white.png"}  # brand or ink bands
 FOOTER = "Prepared with Velixo · {source} · run {run_date}"
-# When the user asked to leave the "Prepared with Velixo" line out, use this instead: the source and run
-# date stay, since they say what the figures are.
+# With the user's own design system, or when the user asked to leave the "Prepared with Velixo" line out,
+# use this instead: the source and run date stay, since they say what the figures are.
 # FOOTER = "Source: {source} · run {run_date}"
 
 

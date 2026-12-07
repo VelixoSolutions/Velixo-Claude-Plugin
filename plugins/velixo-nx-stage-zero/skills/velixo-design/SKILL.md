@@ -47,8 +47,9 @@ above applies to it, with the palette in whatever stylesheet the type shares acr
 in the conversation which look to use: the Velixo look, or their design system by name. Put it in the
 host's own design-system question when the host asks one, never as a second question. Their pick
 holds for every page, deck and file that follows. With their design system, use its look, keep the
-scope line and the "Prepared with Velixo" footer line, and leave out the Velixo logo. When nobody can
-answer (a scheduled or unattended run), use their design system.
+scope line, and leave out the Velixo logo and the "Prepared with Velixo" words: the footer keeps the
+data source, the run date and any draft notice. When nobody can answer (a scheduled or unattended
+run), use their design system.
 
 **Read the skeleton before the first build.** Before writing the first line of any dashboard or
 HTML page, read `references/dashboard-skeleton.md` and start from its look — header, cards, table,
@@ -186,10 +187,11 @@ copy-ready HTML starting point.
   image and keep the wordmark as the text "Velixo" in `--ink` (white on a `--brand` or `--ink` band):
   a broken image is worse than no logo.
 - **Footer**: the line "Prepared with Velixo · <data source> · run <date>", and the draft/review
-  notice when one applies. Every page, dashboard and file carries it by default, even where the format
-  keeps its own look. When the user asks to leave it out ("no Velixo footer", "remove the branding
-  line"), leave out the "Prepared with Velixo" line for that output and the rest of the conversation;
-  keep the data source, run date and any draft notice, which say what the figures are. A note too
+  notice when one applies. Every page, dashboard and file in the Velixo look carries it by default,
+  even where the format keeps its own look. With the user's own design system, or when the user asks
+  to leave it out ("no Velixo footer", "remove the branding line"), leave out the words "Prepared with
+  Velixo" for that output and the rest of the conversation, and write "Source: <data source> · run
+  <date>"; keep any draft notice. The data source and run date say what the figures are. A note too
   long for the scope line, such as the sign convention ("amounts in natural sign: …"), goes here.
 
 ## Files: Excel, PDF, Word, PowerPoint
@@ -229,4 +231,4 @@ download fails, write the text "Velixo" in `--ink` (white on a band) in its plac
 cards, a variance table with favourable/unfavourable cells, light and dark, a footer — ready to fill.
 `references/file-recipes.md` does the same for Excel, Word, PowerPoint and PDF files.
 
-Built 2026-12-04 from `src/context/brand-style.md` at c374929.
+Built 2026-12-07 from `src/context/brand-style.md` at 8864d28.
