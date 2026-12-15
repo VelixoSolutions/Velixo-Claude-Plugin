@@ -18,7 +18,9 @@ import urllib.request
 VX = dict(brand="345AD9", brand_dark="2E429B", ink="243261", text="242424", muted="6E747D",
           bg="FBFCFE", card="FFFFFF", panel="F3F6FC", line="E5E8EE",
           good="1F9D57", alert="F74245", warn="E08A2B",
-          good_tint="E4F3EB", alert_tint="FEE8E9")      # the 12% tints of good and alert
+          good_tint="E4F3EB", alert_tint="FEE8E9",      # the 12% tints of good and alert
+          mint="58DDB1", peri="87A5FF", royal="3769FF")   # accents: the brand gradient only
+GRADIENT = [VX["mint"], VX["peri"], VX["royal"]]          # left to right; decoration, never a figure's fill
 SERIES = [VX["brand"], VX["ink"], VX["muted"], VX["brand_dark"]]  # actual, comparison, prior year, fourth
 LOGO = {"navy": "https://secure.velixo.com/logos/logo-full-gradient-navy.png",    # light backgrounds
         "white": "https://secure.velixo.com/logos/logo-full-gradient-white.png"}  # brand or ink bands
@@ -39,6 +41,13 @@ def velixo_logo(variant="navy"):
         return None
 
 
+def _blend(t):
+    """The brand gradient's colour at t (0 to 1): mint, periwinkle at 55%, royal."""
+    (a, b, u) = (GRADIENT[0], GRADIENT[1], t / .55) if t <= .55 else (GRADIENT[1], GRADIENT[2], (t - .55) / .45)
+    mix = [round(int(a[i:i + 2], 16) * (1 - u) + int(b[i:i + 2], 16) * u) for i in (0, 2, 4)]
+    return "".join(f"{v:02X}" for v in mix)
+
+
 def fill_for(flag):
     """The fill hex for a variance cell: favourable, unfavourable, or none."""
     return {"fav": VX["good_tint"], "unfav": VX["alert_tint"]}.get(flag)
@@ -46,7 +55,7 @@ def fill_for(flag):
 
 ## Excel (`openpyxl`)
 
-Row 1 the logo, row 2 the title, row 3 the scope line, then the table with its header on `--ink`,
+Row 1 a thin band in the brand gradient, row 2 the logo, row 3 the title, row 4 the scope line, then the table with its header on `--ink`,
 totals bold over a `--line` rule, panes frozen under the header, and the footer line under the table.
 `variance_col` is the 0-based index of the column the flags colour.
 
@@ -54,27 +63,33 @@ totals bold over a `--line` rule, panes frozen under the header, and the footer 
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, Reference
 from openpyxl.drawing.image import Image as XLImage
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.styles import Alignment, Border, Font, GradientFill, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 
 def velixo_sheet(ws, title, scope, headers, rows, total=None, flags=None, variance_col=None,
                  source="", run_date="", number_format="#,##0.00"):
+    # the brand gradient: a thin band across the table's width, above the logo
+    ws.row_dimensions[1].height = 4
+    for c in range(1, len(headers) + 1):
+        lo, hi = (c - 1) / len(headers), c / len(headers)
+        ws.cell(1, c).fill = GradientFill(type="linear", degree=0,
+                                          stop=[_blend(lo), _blend(hi)])
     logo = velixo_logo("navy")
     if logo:
         img = XLImage(io.BytesIO(logo))
         img.width, img.height = img.width * 36 / img.height, 36
-        ws.add_image(img, "A1")
-        ws.row_dimensions[1].height = 30
+        ws.add_image(img, "A2")
+        ws.row_dimensions[2].height = 30
     else:
-        ws["A1"] = "Velixo"
-        ws["A1"].font = Font(bold=True, size=16, color=VX["ink"])
-    ws["A2"] = title
-    ws["A2"].font = Font(bold=True, size=14, color=VX["ink"])
-    ws["A3"] = scope
-    ws["A3"].font = Font(size=9, color=VX["muted"])
+        ws["A2"] = "Velixo"
+        ws["A2"].font = Font(bold=True, size=16, color=VX["ink"])
+    ws["A3"] = title
+    ws["A3"].font = Font(bold=True, size=14, color=VX["ink"])
+    ws["A4"] = scope
+    ws["A4"].font = Font(size=9, color=VX["muted"])
 
-    head = 5
+    head = 6
     for c, h in enumerate(headers, 1):
         cell = ws.cell(head, c, h)
         cell.font = Font(bold=True, color="FFFFFF")
@@ -136,8 +151,8 @@ def velixo_bar_chart(ws, head, last_row, value_cols, anchor, title=""):
 
 ## Word (`python-docx`)
 
-The logo and the scope line in the page header, the footer line in the page footer, headings in
-`--ink`, tables with their header on `--panel` and `--line` rules.
+The logo and the scope line in the page header over a solid royal rule (Word draws no gradient), the
+footer line in the page footer under the same rule, headings in `--ink`, tables with their header on `--panel` and `--line` rules.
 
 ```python
 from docx import Document
@@ -167,6 +182,17 @@ def _rules(table):
     table._tbl.tblPr.append(borders)
 
 
+def _rule(paragraph, edge):
+    """A 1.5pt royal rule on the paragraph's top or bottom: Word draws no gradient, so the brand
+    stripe is solid royal here."""
+    pbdr = OxmlElement("w:pBdr")
+    el = OxmlElement(f"w:{edge}")
+    for k, v in (("val", "single"), ("sz", "12"), ("space", "4"), ("color", VX["royal"])):
+        el.set(qn(f"w:{k}"), v)
+    pbdr.append(el)
+    paragraph._p.get_or_add_pPr().append(pbdr)
+
+
 def velixo_document(title, scope, source="", run_date=""):
     doc = Document()
     normal = doc.styles["Normal"]
@@ -189,6 +215,8 @@ def velixo_document(title, scope, source="", run_date=""):
     scope_line = scope_para.add_run(scope)
     scope_line.font.size = Pt(8)
     scope_line.font.color.rgb = RGBColor.from_string(VX["muted"])
+    _rule(scope_para, "bottom")
+    _rule(section.footer.paragraphs[0], "top")
     footer = section.footer.paragraphs[0].add_run(FOOTER.format(source=source, run_date=run_date))
     footer.font.size = Pt(8)
     footer.font.color.rgb = RGBColor.from_string(VX["muted"])
@@ -236,13 +264,14 @@ def velixo_table(doc, headers, rows, total=None, flags=None, variance_col=None):
 ## PowerPoint (`python-pptx`)
 
 A 16:9 deck: the title slide on an `--ink` band with the white logo, content slides on white with the
-heading in `--ink`, the footer line on every slide. One message per slide: the heading says it.
+heading in `--ink`, the brand gradient along every slide's top edge, the footer line on every slide. One message per slide: the heading says it.
 
 ```python
 from pptx import Presentation
 from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor as PptRGB
 from pptx.enum.chart import XL_CHART_TYPE, XL_LEGEND_POSITION
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Inches, Pt
 
 
@@ -257,6 +286,18 @@ def _text(slide, text, left, top, width, height, size, hexcolor, bold=False):
     return box
 
 
+def _stripe(prs, slide, height=Inches(0.08)):
+    """The brand gradient along the slide's top edge: mint, periwinkle, royal."""
+    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, height)
+    bar.line.fill.background()
+    bar.fill.gradient()
+    bar.fill.gradient_angle = 0
+    stops = bar.fill.gradient_stops   # the default fill has two stops: first and last
+    stops[0].color.rgb, stops[0].position = PptRGB.from_string(VX["mint"]), 0
+    stops[1].color.rgb, stops[1].position = PptRGB.from_string(VX["royal"]), 1.0
+    return bar
+
+
 def _footer(prs, slide, source, run_date, hexcolor):
     _text(slide, FOOTER.format(source=source, run_date=run_date), Inches(0.6),
           prs.slide_height - Inches(0.55), Inches(10), Inches(0.35), 9, hexcolor)
@@ -269,6 +310,7 @@ def velixo_deck(title, scope, source="", run_date=""):
     slide = prs.slides.add_slide(prs.slide_layouts[6])  # blank
     slide.background.fill.solid()
     slide.background.fill.fore_color.rgb = PptRGB.from_string(VX["ink"])
+    _stripe(prs, slide, Inches(0.12))
     logo = velixo_logo("white")
     if logo:
         slide.shapes.add_picture(io.BytesIO(logo), Inches(0.6), Inches(0.6), height=Inches(0.6))
@@ -282,6 +324,7 @@ def velixo_deck(title, scope, source="", run_date=""):
 
 def velixo_slide(prs, heading):
     slide = prs.slides.add_slide(prs.slide_layouts[6])
+    _stripe(prs, slide)
     _text(slide, heading, Inches(0.6), Inches(0.4), Inches(12.1), Inches(0.9), 28, VX["ink"], bold=True)
     _footer(prs, slide, prs.velixo["source"], prs.velixo["run_date"], VX["muted"])
     return slide
@@ -335,7 +378,8 @@ def velixo_slide_chart(slide, categories, series):
 
 ## PDF (`reportlab`)
 
-The logo and the scope line in the page header, the footer line and page number in the page footer,
+The brand gradient along the page's top edge, the logo and the scope line in the page header, the
+footer line and page number in the page footer,
 the title in `--ink`, the table header on `--panel` with `--line` rules. Its built-in fonts cover
 WinAnsi only: write a hyphen for the minus sign (Python's own formatting does), and words for arrows
 and deltas.
@@ -361,6 +405,12 @@ def velixo_pdf(path, title, scope, headers, rows, total=None, flags=None, varian
 
     def frame(canvas, doc):
         canvas.saveState()
+        # the brand gradient along the top edge, in 60 stepped strips (reportlab has no CSS gradient)
+        steps = 60
+        for i in range(steps):
+            canvas.setFillColor(colors.HexColor("#" + _blend(i / (steps - 1))))
+            canvas.rect(page_w * i / steps, page_h - 0.18 * cm, page_w / steps + 0.5, 0.18 * cm,
+                        stroke=0, fill=1)
         if image:
             w, h = image.getSize()
             canvas.drawImage(image, doc.leftMargin, page_h - 1.7 * cm, width=0.9 * cm * w / h,

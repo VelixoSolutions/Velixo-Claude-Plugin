@@ -2,30 +2,30 @@
   "lockVersion": 1,
   "plugin": "velixo-nx-stage-zero",
   "host": "claude",
-  "version": "2026.12.29",
+  "version": "2026.12.32",
   "generatedBy": "Velixo-Intelligence-Plugins scripts/build.mjs",
-  "generatedAt": "2026-12-13",
-  "commit": "25609e6",
+  "generatedAt": "2026-12-15",
+  "commit": "df8bc96",
   "files": [
     {
       "path": "skills/velixo-design/SKILL.md",
       "source": "src/skills/velixo-design/SKILL.md.mustache",
-      "integrity": "sha256-75853ecc0240e921405394c2e6199328aa765cce98de6733fe6b68a30d447cac"
+      "integrity": "sha256-ad13439f518598831bee52b484120c69e7e36a5ad90ca28432b5938f01c2c1a4"
     },
     {
       "path": "skills/velixo-design/references/dashboard-skeleton.md",
       "source": "src/skills/velixo-design/references/dashboard-skeleton.md",
-      "integrity": "sha256-11993b47ea0b510b611245253a1f3f61c1990f4854143d8dbd7b55c230aa4caf"
+      "integrity": "sha256-f53837cabb090494040df8db3407f0a069f4677836ffdf5df040c89cf5ea21ce"
     },
     {
       "path": "skills/velixo-design/references/file-recipes.md",
       "source": "src/skills/velixo-design/references/file-recipes.md",
-      "integrity": "sha256-5e577ea96a7424c14a27b2309aa0aceda783523785ccef7ffde785a2ea5681a4"
+      "integrity": "sha256-9db8c78c98cb1bb4128f4d733dc7093697b88a903a1ec8d6bf37a37cb6e0eee4"
     },
     {
       "path": ".claude-plugin/plugin.json",
       "source": "plugins/claude/static/.claude-plugin/plugin.json.mustache",
-      "integrity": "sha256-9f2c3a225ca7a47a084e56759ed6d498712121b4c52723f38bac7121c8a0813c"
+      "integrity": "sha256-bc023b97ef0775ce2dc545f6a97ecc22ab37a45fa4fd214d3d84a5e789d67e44"
     },
     {
       "path": ".mcp.json",
@@ -35,7 +35,7 @@
     {
       "path": "README.md",
       "source": "plugins/claude/static/README.md.mustache",
-      "integrity": "sha256-ca90329700b90380d9cd56d0c98e8734381972d515a3450ad1798c0862c2f746"
+      "integrity": "sha256-231193a44bfa15a30332a52b8368f187e42a2b918977773d41ecaa9acaf8c38a"
     },
     {
       "path": "icon.png",

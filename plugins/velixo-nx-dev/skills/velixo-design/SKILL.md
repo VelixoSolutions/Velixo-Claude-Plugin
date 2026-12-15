@@ -128,7 +128,37 @@ ones:
 --brand:#345ad9; --brand-dark:#2e429b; --ink:#243261; --text:#242424; --muted:#6e747d;
 --bg:#fbfcfe; --card:#ffffff; --panel:#f3f6fc; --line:#e5e8ee;
 --good:#1f9d57; --alert:#f74245; --warn:#e08a2b;
+/* accents from the official palette: gradients only, never text, series or status */
+--accent-mint:#58ddb1; --accent-peri:#87a5ff; --accent-royal:#3769ff; --accent-ice:#dbeafe;
+--vx-gradient:linear-gradient(90deg,var(--accent-mint),var(--accent-peri) 55%,var(--accent-royal));
 ```
+
+### Brand gradients
+
+The accents appear only as these gradients, which mark the edges of the page's structure. Each is
+decoration: none carries meaning, and none sits behind body text or a figure a reader must read.
+
+| Where | What |
+|---|---|
+| Header band | a 5px `--vx-gradient` stripe along its top edge, over `--ink`; behind the title, a soft glow: royal at the top right (`rgba(55,105,255,.38)`), mint at the bottom left (`rgba(88,221,177,.2)`) |
+| Card, KPI tile or any boxed panel (a DIV box) | a 3px `--vx-gradient` stripe along its top edge, inside its radius |
+| Section heading | a 44×4px bar above it, mint to royal, 2px radius |
+| Footer | a 3px `--vx-gradient` stripe along its top edge, in place of the `--line` rule |
+| Aurora tile (optional) | a decorative image tile or cover, never behind body text: the mesh below, with `--ink` text where text must sit on it |
+
+```css
+/* the aurora: soft, blurred, no hard edges; a broad cobalt wash over the top, mint and cyan rising
+   from the bottom left through sky blue, lavender around */
+background:
+  radial-gradient(ellipse 90% 75% at 48% -5%, #4b68b0 0%, rgba(75,104,176,.55) 35%, rgba(75,104,176,0) 75%),
+  radial-gradient(ellipse 75% 85% at -5% 105%, #75c8a7 0%, rgba(117,200,167,.6) 30%, rgba(117,200,167,0) 70%),
+  radial-gradient(ellipse 65% 70% at 22% 80%, rgba(87,197,220,.9) 0%, rgba(87,197,220,0) 70%),
+  radial-gradient(ellipse 55% 60% at 30% 55%, rgba(123,192,232,.7) 0%, rgba(123,192,232,0) 70%),
+  #949fd1;
+```
+
+The gradients stay the same in dark mode and keep their colours in print. A file that cannot draw a
+gradient uses a solid `--accent-royal` stripe in the same place (see "Files").
 ## Layout rules for finance dashboards
 
 These are the conventions the palette above was tuned for. `references/dashboard-skeleton.md` has a
@@ -137,7 +167,8 @@ copy-ready HTML starting point.
 - **Page**: `--bg` background, content in a centred column, generous whitespace. It keeps its
   colours in print and PDF (`print-color-adjust:exact` on the page): browsers drop backgrounds by
   default, which loses the header band, whose white text then vanishes, and the variance tints.
-- **Header**: an `--ink` band, padded 20px 32px (16px under 600px wide, the page body too), holding
+- **Header**: an `--ink` band with the brand gradients ("Brand gradients" above: the 5px stripe on
+  its top edge and the soft glow), padded 20px 32px (16px under 600px wide, the page body too), holding
   one stacked column
   (`flex-direction:column; align-items:flex-start`, 6px apart), never logo and title side by side:
   1. the white full logo, about 36px high, with 6px more space beneath it;
@@ -146,8 +177,13 @@ copy-ready HTML starting point.
   3. the scope line, 13px, white at 85% opacity — company · branch or connection · ledger (where
      the ERP has one) · currency · basis, what the figures include ("posted G/L entries") · period ·
      run date, and "Preliminary" when the period is open.
-- **Cards** (`--card` on `--bg`, 1px `--line` border, soft radius): one headline figure each, label
-  in `--muted`, the figure large in `--text`, the comparison (vs. budget, vs. prior) beneath it.
+- **Cards** (`--card` on `--bg`, 1px `--line` border, soft radius, the 3px gradient stripe on the
+  top edge): one headline figure each, label in `--muted`, the figure large in `--text`, the comparison
+  (vs. budget, vs. prior) beneath it. Every boxed panel (a chart box, a commentary box) takes the
+  same stripe; a section heading takes the short gradient bar above it.
+- **Gradients are decoration**: only where "Brand gradients" puts them, in `--vx-gradient` or the
+  aurora, never as a chart series, a status, a variance tint or behind a figure. The aurora is
+  optional, for a cover or a decorative tile, not a card background.
 - **Status is words plus colour, never colour alone**: `--good` / `--warn` / `--alert` accompany
   "On track" / "Watch" / "Off track" (or the organization's own scheme).
 - **Tables**: numbers right-aligned, consistent decimals, units in the header, negatives in the
@@ -186,7 +222,7 @@ copy-ready HTML starting point.
 - **No network at all** — a sandboxed preview, a page opened offline, no upload possible — omit the
   image and keep the wordmark as the text "Velixo" in `--ink` (white on a `--brand` or `--ink` band):
   a broken image is worse than no logo.
-- **Footer**: the line "Prepared with Velixo · <data source> · run <date>", and the draft/review
+- **Footer**: the 3px gradient stripe along its top edge, then the line "Prepared with Velixo · <data source> · run <date>", and the draft/review
   notice when one applies. Every page, dashboard and file in the Velixo look carries it by default,
   even where the format keeps its own look. With the user's own design system, or when the user asks
   to leave it out ("no Velixo footer", "remove the branding line"), leave out the words "Prepared with
@@ -201,6 +237,12 @@ A file has no CSS variables: use the palette's hex values. The dashboard rules a
 `references/file-recipes.md` has a copy-ready Python starting point for each format (`openpyxl`,
 `python-docx`, `python-pptx`, `reportlab`), with the palette, the logo download and its fallback, and
 the footer already in place: start from it rather than from a blank file.
+
+**The gradients in a file**: Excel and PowerPoint draw `--vx-gradient` (mint `#58DDB1`, periwinkle
+`#87A5FF`, royal `#3769FF`) as a gradient fill: a thin band row over the title in Excel, a strip on
+the top edge of each slide and on the title slide's band in PowerPoint. Word and PDF draw a thin
+solid royal `#3769FF` rule under the page header and over the footer (PDF may draw the gradient as
+stepped strips). Never fill a figure's cell with a gradient.
 
 **The logo in a file**: download the PNG from its URL (navy lockup on a light background, white on a
 `--brand` or `--ink` band) and insert it as an image; a file cannot show a remote image. If the
@@ -222,7 +264,8 @@ download fails, write the text "Velixo" in `--ink` (white on a band) in its plac
 
 - The palette is Velixo's. In output for a customer that carries *their* brand (their template, their
   deck), their brand wins and this skill is not applied.
-- Never add colours outside the palette for emphasis; use weight, size and whitespace first.
+- Never add colours outside the palette for emphasis; use weight, size and whitespace first. The
+  `--accent-*` colours and the aurora are for the brand gradients only, never for text or emphasis.
 - Status colours carry meaning (`--good`, `--warn`, `--alert`); don't use them decoratively.
 - Accessibility: body text in `--text` on `--bg`/`--card`; `--muted` for labels only, never for
   figures a reader must act on.
@@ -231,4 +274,4 @@ download fails, write the text "Velixo" in `--ink` (white on a band) in its plac
 cards, a variance table with favourable/unfavourable cells, light and dark, a footer — ready to fill.
 `references/file-recipes.md` does the same for Excel, Word, PowerPoint and PDF files.
 
-Built 2026-12-13 from `src/context/brand-style.md` at 25609e6.
+Built 2026-12-15 from `src/context/brand-style.md` at df8bc96.

@@ -12,6 +12,10 @@ script), build that structure with this look.
 The header is one stacked column on the `--ink` band: logo, then the bold white title, then the
 scope line. Keep it stacked; never put the logo beside the title.
 
+The brand gradients are in place: the stripe and glow on the header, the stripe on every `.card` and
+`.box`, the bar above each `.section-title`, the stripe on the footer, and an optional `.aurora` tile.
+Keep them where they are; never move a gradient behind a figure or body text.
+
 The logo is the **PNG** (`https://secure.velixo.com/logos/logo-full-gradient-white.png`), never the
 SVG, whose symbol is embedded PNG images that asset stores strip. Where the page can take uploads,
 upload the PNG as the page's asset and set the `<img>` `src` to the stored asset, even where the URL
@@ -31,6 +35,9 @@ If the image still fails to load, the script at the end shows the "Velixo" wordm
     --brand:#345ad9; --brand-dark:#2e429b; --ink:#243261; --text:#242424; --muted:#6e747d;
     --bg:#fbfcfe; --card:#ffffff; --panel:#f3f6fc; --line:#e5e8ee;
     --good:#1f9d57; --alert:#f74245; --warn:#e08a2b;
+    /* accents: the brand gradients only, never text, series or status; the same in dark mode */
+    --accent-mint:#58ddb1; --accent-peri:#87a5ff; --accent-royal:#3769ff; --accent-ice:#dbeafe;
+    --vx-gradient:linear-gradient(90deg,var(--accent-mint),var(--accent-peri) 55%,var(--accent-royal));
   }
   /* Dark surfaces: derived from the palette, same variable names. Brand lifts for contrast. */
   @media (prefers-color-scheme: dark){
@@ -51,7 +58,11 @@ If the image still fails to load, the script at the end shows the "Velixo" wordm
        /* print and PDF drop background colours by default: keep the header band (its white text
           vanishes without it), the variance tints and the table's header row */
        -webkit-print-color-adjust:exact;print-color-adjust:exact}
-  header{background:var(--ink);color:#fff;padding:20px 32px;display:flex;flex-direction:column;
+  /* the header: the 5px gradient stripe on its top edge, a soft royal and mint glow over --ink */
+  header{background:var(--vx-gradient) top/100% 5px no-repeat,
+           radial-gradient(circle at 95% 0%,rgba(55,105,255,.38),transparent 55%),
+           radial-gradient(circle at 0% 110%,rgba(88,221,177,.2),transparent 50%),var(--ink);
+         color:#fff;padding:25px 32px 20px;display:flex;flex-direction:column;
          align-items:flex-start;gap:6px}
   header img{height:36px;width:auto;display:block;margin-bottom:6px}
   header .wordmark{font-size:24px;font-weight:700;color:#fff;margin-bottom:6px;line-height:1}
@@ -61,9 +72,15 @@ If the image still fails to load, the script at the end shows the "Velixo" wordm
   header .scope{font-size:13px;color:#fff;opacity:.85}
   main{max-width:1100px;margin:0 auto;padding:32px}
   /* after main: a later rule of the same weight wins */
-  @media (max-width:600px){header,main{padding:16px}}
+  @media (max-width:600px){header,main{padding:16px}header{padding-top:21px}}
+  /* a section heading: the short gradient bar above it */
+  .section-title{font-size:17px;font-weight:700;color:var(--text);margin:32px 0 12px}
+  .section-title::before{content:"";display:block;width:44px;height:4px;border-radius:2px;
+         margin-bottom:10px;background:linear-gradient(90deg,var(--accent-mint),var(--accent-royal))}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+  /* every card or boxed panel: the 3px gradient stripe on its top edge, inside the radius */
+  .card,.box{background:var(--vx-gradient) top/100% 3px no-repeat,var(--card);
+        border:1px solid var(--line);border-radius:10px;padding:18px 20px}
   .card .label{color:var(--muted);font-size:13px}
   .card .value{font-size:28px;font-weight:600;margin:4px 0}
   .card .delta{font-size:13px}
@@ -79,7 +96,15 @@ If the image still fails to load, the script at the end shows the "Velixo" wordm
   th{background:var(--panel);text-align:left;font-weight:600;padding:10px 14px;font-size:13px}
   td{padding:10px 14px;border-top:1px solid var(--line)}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-  footer{color:var(--muted);font-size:12px;padding:24px 32px;border-top:1px solid var(--line)}
+  /* the footer: the 3px gradient stripe in place of a rule */
+  footer{background:var(--vx-gradient) top/100% 3px no-repeat;color:var(--muted);font-size:12px;
+         padding:24px 32px}
+  /* optional aurora tile: decoration only, never behind body text or figures */
+  .aurora{min-height:140px;border-radius:10px;
+         background:radial-gradient(ellipse 90% 75% at 48% -5%,#4b68b0 0%,rgba(75,104,176,.55) 35%,rgba(75,104,176,0) 75%),
+                    radial-gradient(ellipse 75% 85% at -5% 105%,#75c8a7 0%,rgba(117,200,167,.6) 30%,rgba(117,200,167,0) 70%),
+                    radial-gradient(ellipse 65% 70% at 22% 80%,rgba(87,197,220,.9) 0%,rgba(87,197,220,0) 70%),
+                    radial-gradient(ellipse 55% 60% at 30% 55%,rgba(123,192,232,.7) 0%,rgba(123,192,232,0) 70%),#949fd1}
 </style>
 </head>
 <body>
@@ -92,6 +117,7 @@ If the image still fails to load, the script at the end shows the "Velixo" wordm
   <div class="scope"><!-- Company · Branch or connection · Ledger (if any) · Currency · Basis (e.g. posted G/L entries) · Period · Run date · Preliminary? --></div>
 </header>
 <main>
+  <h2 class="section-title"><!-- Headline figures --></h2>
   <section class="cards">
     <div class="card">
       <div class="label"><!-- Revenue --></div>
@@ -100,6 +126,7 @@ If the image still fails to load, the script at the end shows the "Velixo" wordm
     </div>
     <!-- more cards -->
   </section>
+  <h2 class="section-title"><!-- By account --></h2>
   <div class="table-wrap">
   <table>
     <thead><tr><th>Line</th><th class="num">Actual</th><th class="num">Budget</th><th class="num">Var</th><th class="num">Var %</th><th>Status</th></tr></thead>
